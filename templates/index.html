@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Research Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a56d4;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --gray: #6c757d;
+            --light-bg: #f5f7fa;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 36px;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-weight: 800;
+            color: var(--dark);
+            font-size: 28px;
+        }
+        
+        .logo span {
+            color: var(--primary);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .credits {
+            background: var(--light);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: var(--primary);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 30px;
+        }
+        
+        .upload-section, .query-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        .drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .drop-zone:hover {
+            border-color: var(--primary);
+            background: var(--light);
+        }
+        
+        .drop-zone i {
+            font-size: 48px;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+        
+        .file-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: var(--light);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+        
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .file-item .name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .file-item .details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .file-item .remove {
+            color: var(--warning);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 18px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            resize: vertical;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option-group {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .option-group h4 {
+            margin-bottom: 10px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .report-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .key-takeaways {
+            background: linear-gradient(135deg, #eef7ff 0%, #e6f0ff 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .key-takeaways h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .key-takeaways ul {
+            padding-left: 20px;
+        }
+        
+        .key-takeaways li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .summary {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .summary h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sources h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .source-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+        
+        .source-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .source-number {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+        
+        .source-content {
+            flex-grow: 1;
+        }
+        
+        .source-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .source-detail {
+            color: var(--gray);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .source-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .usage-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+            color: var(--primary);
+        }
+        
+        .loading i {
+            font-size: 52px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-search"></i>
+                <h1>Smart Research <span>Assistant</span></h1>
+            </div>
+            <div class="header-controls">
+                <div class="credits">
+                    <i class="fas fa-coins"></i>
+                    <span id="credit-count">10 credits remaining</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2 class="section-title">
+                    <i class="fas fa-file-upload"></i>
+                    Research Documents
+                </h2>
+                
+                <div class="drop-zone" id="drop-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop files here or click to browse</p>
+                    <div class="file-types">Supports PDF, DOCX, TXT</div>
+                    <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt" style="display: none;">
+                </div>
+                
+                <div class="file-list" id="file-list">
+                    <!-- Files will be dynamically added here -->
+                </div>
+            </div>
+            
+            <div class="query-section">
+                <h2 class="section-title">
+                    <i class="fas fa-question-circle"></i>
+                    Research Query
+                </h2>
+                
+                <textarea id="question-input" placeholder="Enter your research question here...">What are the latest advancements in AI-powered research tools and how do they improve efficiency compared to traditional methods?</textarea>
+                
+                <div class="options">
+                    <div class="option-group">
+                        <h4><i class="fas fa-filter"></i> Content Filters</h4>
+                        <div class="checkbox">
+                            <input type="checkbox" id="include-web" checked>
+                            <label for="include-web">Web sources</label>
+                        </div>
+                        <div class="checkbox">
+                            <input type="checkbox" id="include-news" checked>
+                            <label for="include-news">Latest news</label>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <h4><i class="fas fa-cog"></i> Report Options</h4>
+                        <div class="checkbox">
+                            <input type="checkbox" id="include-citations" checked>
+                            <label for="include-citations">Include citations</label>
+                        </div>
+                        <div class="checkbox">
+                            <input type="checkbox" id="auto-update" checked>
+                            <label for="auto-update">Auto-update with new data</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="generate-btn">
+                    <i class="fas fa-magic"></i>
+                    Generate Research Report
+                </button>
+            </div>
+        </div>
+        
+        <div class="report-section" id="report-section" style="display: none;">
+            <!-- Report content will be dynamically added here -->
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let credits = 10;
+        let uploadedFiles = [];
+        
+        // DOM elements
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const generateBtn = document.getElementById('generate-btn');
+        const reportSection = document.getElementById('report-section');
+        const creditCount = document.getElementById('credit-count');
+        const questionInput = document.getElementById('question-input');
+        const includeWebCheckbox = document.getElementById('include-web');
+        const includeNewsCheckbox = document.getElementById('include-news');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCreditsDisplay();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // File upload functionality
+            dropZone.addEventListener('click', () => fileInput.click());
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--primary)';
+                dropZone.style.backgroundColor = 'var(--light)';
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.style.borderColor = '#ccc';
+                dropZone.style.backgroundColor = 'transparent';
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = '#ccc';
+                dropZone.style.backgroundColor = 'transparent';
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            fileInput.addEventListener('change', () => {
+                handleFiles(fileInput.files);
+            });
+            
+            // Generate report functionality
+            generateBtn.addEventListener('click', generateReport);
+        }
+
+        async function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            const formData = new FormData();
+            for (let file of files) {
+                formData.append('files', file);
+            }
+            
+            // Show loading state
+            showUploadProgress();
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    uploadedFiles = [...uploadedFiles, ...data.files];
+                    credits = data.credits_remaining;
+                    updateCreditsDisplay();
+                    updateFileList();
+                    showAlert('Files uploaded successfully!', 'success');
+                } else {
+                    showAlert(data.error || 'Error uploading files', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error. Please try again.', 'error');
+                console.error('Upload error:', error);
+            } finally {
+                hideUploadProgress();
+            }
+        }
+
+        function showUploadProgress() {
+            const progressBar = document.createElement('div');
+            progressBar.className = 'progress-bar';
+            progressBar.innerHTML = '<div class="progress" style="width: 0%;"></div>';
+            dropZone.appendChild(progressBar);
+            
+            // Animate progress
+            setTimeout(() => {
+                const progress = progressBar.querySelector('.progress');
+                progress.style.width = '100%';
+            }, 100);
+        }
+
+        function hideUploadProgress() {
+            const progressBar = dropZone.querySelector('.progress-bar');
+            if (progressBar) {
+                progressBar.remove();
+            }
+        }
+
+        function updateFileList() {
+            fileList.innerHTML = '';
+            uploadedFiles.forEach((file, index) => {
+                const fileItem = createFileItem(file, index);
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function createFileItem(file, index) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            
+            let iconClass = 'fas fa-file';
+            let iconColor = '#6c757d';
+            
+            if (file.filename.includes('.pdf')) {
+                iconClass = 'fas fa-file-pdf';
+                iconColor = '#e74c3c';
+            } else if (file.filename.includes('.doc')) {
+                iconClass = 'fas fa-file-word';
+                iconColor = '#2b579a';
+            } else if (file.filename.includes('.txt')) {
+                iconClass = 'fas fa-file-alt';
+                iconColor = '#6c757d';
+            }
+            
+            const fileSize = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+            
+            fileItem.innerHTML = `
+                <div class="name">
+                    <i class="${iconClass}" style="color: ${iconColor};"></i>
+                    <span>${file.filename}</span>
+                </div>
+                <div class="details">
+                    <span>${fileSize}</span>
+                    <span class="remove" onclick="removeFile('${file.filename}')">
+                        <i class="fas fa-times"></i>
+                    </span>
+                </div>
+            `;
+            
+            return fileItem;
+        }
+
+        async function removeFile(filename) {
+            try {
+                const response = await fetch(`/api/files/${encodeURIComponent(filename)}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    uploadedFiles = uploadedFiles.filter(f => f.filename !== filename);
+                    updateFileList();
+                    showAlert('File removed successfully!', 'success');
+                } else {
+                    const data = await response.json();
+                    showAlert(data.error || 'Error removing file', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error. Please try again.', 'error');
+                console.error('Remove file error:', error);
+            }
+        }
+
+        async function generateReport() {
+            const question = questionInput.value.trim();
+            if (!question) {
+                showAlert('Please enter a research question', 'error');
+                return;
+            }
+            
+            if (credits <= 0) {
+                showAlert('Not enough credits. Please purchase more to generate reports.', 'error');
+                return;
+            }
+            
+            const requestData = {
+                question: question,
+                include_web: includeWebCheckbox.checked,
+                include_news: includeNewsCheckbox.checked
+            };
+            
+            // Show loading state
+            showReportLoading();
+            generateBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/generate-report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    credits = data.credits_remaining;
+                    updateCreditsDisplay();
+                    displayReport(data.report);
+                } else {
+                    showAlert(data.error || 'Error generating report', 'error');
+                    reportSection.style.display = 'none';
+                }
+            } catch (error) {
+                showAlert('Network error. Please try again.', 'error');
+                console.error('Generate report error:', error);
+                reportSection.style.display = 'none';
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        function showReportLoading() {
+            reportSection.style.display = 'block';
+            reportSection.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Analyzing your documents and generating research report...</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 0%;"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Animate progress
+            setTimeout(() => {
+                const progress = reportSection.querySelector('.progress');
+                if (progress) {
+                    progress.style.width = '100%';
+                }
+            }, 100);
+        }
+
+        function displayReport(report) {
+            const sourcesHtml = report.sources.map((source, index) => {
+                const iconClass = source.type === 'uploaded_file' ? 
+                    (source.title.includes('.pdf') ? 'fas fa-file-pdf' : 
+                     source.title.includes('.doc') ? 'fas fa-file-word' : 'fas fa-file-alt') :
+                    'fas fa-globe';
+                
+                return `
+                    <div class="source-item">
+                        <div class="source-number">${source.id}</div>
+                        <div class="source-content">
+                            <div class="source-title">${source.title}</div>
+                            <div class="source-detail">${source.detail}</div>
+                            <div class="source-meta">
+                                <span><i class="${iconClass}"></i> ${source.type.replace('_', ' ').toUpperCase()}</span>
+                                ${source.date ? `<span><i class="fas fa-calendar"></i> ${new Date(source.date).toLocaleDateString()}</span>` : ''}
+                                ${source.size ? `<span><i class="fas fa-weight"></i> ${(source.size / (1024 * 1024)).toFixed(1)} MB</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            const takeawaysHtml = report.key_takeaways.map(takeaway => `<li>${takeaway}</li>`).join('');
+            
+            reportSection.innerHTML = `
+                <div class="report-header">
+                    <div class="report-title">
+                        <h2>Research Report</h2>
+                        <div class="report-info">Generated ${new Date(report.generated_at).toLocaleString()}</div>
+                    </div>
+                </div>
+                
+                <div class="key-takeaways">
+                    <h3><i class="fas fa-lightbulb"></i> Key Takeaways</h3>
+                    <ul>${takeawaysHtml}</ul>
+                </div>
+                
+                <div class="summary">
+                    <h3><i class="fas fa-file-alt"></i> Research Question</h3>
+                    <p><strong>${report.question}</strong></p>
+                    <br>
+                    <h3><i class="fas fa-file-alt"></i> Detailed Summary</h3>
+                    <p>${report.summary}</p>
+                </div>
+                
+                <div class="sources">
+                    <h3><i class="fas fa-book"></i> Sources</h3>
+                    ${sourcesHtml}
+                </div>
+                
+                <div class="usage-info">
+                    <div><i class="fas fa-file-alt"></i> ${report.credits_used} credit used for this report</div>
+                    <div><i class="fas fa-sync-alt"></i> Generated: ${new Date(report.generated_at).toLocaleString()}</div>
+                </div>
+            `;
+        }
+
+        function updateCreditsDisplay() {
+            creditCount.textContent = `${credits} credits remaining`;
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlert = document.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            
+            // Insert after header
+            const header = document.querySelector('header');
+            header.parentNode.insertBefore(alert, header.nextSibling);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Load initial data
+        async function loadInitialData() {
+            try {
+                const creditsResponse = await fetch('/api/credits');
+                if (creditsResponse.ok) {
+                    const creditsData = await creditsResponse.json();
+                    credits = creditsData.credits;
+                    updateCreditsDisplay();
+                }
+                
+                const filesResponse = await fetch('/api/files');
+                if (filesResponse.ok) {
+                    const filesData = await filesResponse.json();
+                    uploadedFiles = filesData.files;
+                    updateFileList();
+                }
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+            }
+        }
+
+        // Load initial data when page loads
+        loadInitialData();
+    </script>
+</body>
+</html>
