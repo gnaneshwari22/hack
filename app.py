@@ -1,10 +1,12 @@
 # app.py
 from flask import Flask, request, jsonify, render_template, send_from_directory
 from flask_cors import CORS
+from werkzeug.utils import secure_filename
 import PyPDF2
 import docx
 import requests
 import os
+import uuid
 from datetime import datetime, timedelta
 import json
 
@@ -13,10 +15,15 @@ CORS(app)  # Enable CORS for all routes
 
 # In-memory storage for demonstration purposes
 # In a real application, you would use a database
-uploaded_files = []
+uploaded_files = {}  # Changed to dict with unique IDs
 reports = []
 credits = 10
 report_count = 0
+
+# Configuration
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
+ALLOWED_EXTENSIONS = {'.pdf', '.docx', '.txt'}
+UPLOADS_DIR = 'uploads'
 
 # Mock live data sources
 live_data_sources = [
@@ -103,7 +110,7 @@ def index():
 
 @app.route('/api/upload', methods=['POST'])
 def upload_files():
-    """Handle file uploads"""
+    """Handle file uploads with security measures"""
     global credits
     
     if 'files' not in request.files:
@@ -121,31 +128,68 @@ def upload_files():
     for file in files:
         if file.filename is None or file.filename == '':
             continue
+            
+        # Check file size
+        if file.content_length and file.content_length > MAX_FILE_SIZE:
+            return jsonify({'error': f'File {file.filename} exceeds size limit of 50MB'}), 400
         
-        # Save the file temporarily
-        file_path = os.path.join('uploads', file.filename)
+        # Sanitize filename and check extension
+        original_filename = secure_filename(file.filename)
+        if not original_filename:
+            continue
+            
+        file_ext = os.path.splitext(original_filename.lower())[1]
+        if file_ext not in ALLOWED_EXTENSIONS:
+            return jsonify({'error': f'File type {file_ext} not supported. Only PDF, DOCX, and TXT files are allowed.'}), 400
+        
+        # Generate unique filename
+        file_id = str(uuid.uuid4())
+        safe_filename = f"{file_id}{file_ext}"
+        file_path = os.path.join(UPLOADS_DIR, safe_filename)
+        
+        # Ensure uploads directory exists
+        os.makedirs(UPLOADS_DIR, exist_ok=True)
+        
+        # Save file temporarily
         file.save(file_path)
         
-        # Extract text based on file type
-        if file.filename.endswith('.pdf'):
-            text = extract_text_from_pdf(file_path)
-        elif file.filename.endswith('.docx'):
-            text = extract_text_from_docx(file_path)
-        elif file.filename.endswith('.txt'):
-            text = extract_text_from_txt(file_path)
-        else:
-            text = f"Unsupported file type: {file.filename}"
+        # Get actual file size
+        actual_size = os.path.getsize(file_path)
+        if actual_size > MAX_FILE_SIZE:
+            os.remove(file_path)
+            return jsonify({'error': f'File {original_filename} exceeds size limit of 50MB'}), 400
         
-        # Store file info
+        # Extract text based on file type
+        try:
+            if file_ext == '.pdf':
+                text = extract_text_from_pdf(file_path)
+            elif file_ext == '.docx':
+                text = extract_text_from_docx(file_path)
+            elif file_ext == '.txt':
+                text = extract_text_from_txt(file_path)
+            else:
+                text = f"Unsupported file type: {file_ext}"
+        except Exception as e:
+            os.remove(file_path)
+            return jsonify({'error': f'Error processing {original_filename}: {str(e)}'}), 500
+        
+        # Store file info with unique ID
         file_info = {
-            'filename': file.filename,
-            'size': os.path.getsize(file_path),
-            'text': text,
+            'id': file_id,
+            'filename': original_filename,
+            'size': actual_size,
+            'text': text,  # Store server-side, don't send to client
             'uploaded_at': datetime.now().isoformat()
         }
         
-        uploaded_files.append(file_info)
-        processed_files.append(file_info)
+        uploaded_files[file_id] = file_info
+        # Don't include text in response for security/performance
+        processed_files.append({
+            'id': file_id,
+            'filename': original_filename,
+            'size': actual_size,
+            'uploaded_at': file_info['uploaded_at']
+        })
         
         # Remove temporary file
         os.remove(file_path)
@@ -182,14 +226,14 @@ def generate_report():
         web_sources = search_web_sources(question)
     
     # Generate summary
-    summary = generate_summary(question, uploaded_files, web_sources)
+    summary = generate_summary(question, list(uploaded_files.values()), web_sources)
     
     # Extract key takeaways
     key_takeaways = extract_key_takeaways(summary)
     
     # Prepare sources with citations
     sources = []
-    for i, file in enumerate(uploaded_files):
+    for i, (file_id, file) in enumerate(uploaded_files.items()):
         sources.append({
             'id': i + 1,
             'title': file['filename'],
@@ -235,21 +279,22 @@ def get_credits():
 def get_files():
     """Get list of uploaded files"""
     return jsonify({
-        'files': [{'filename': f['filename'], 'size': f['size'], 'uploaded_at': f['uploaded_at']} 
-                 for f in uploaded_files]
+        'files': [{'id': file_id, 'filename': f['filename'], 'size': f['size'], 'uploaded_at': f['uploaded_at']} 
+                 for file_id, f in uploaded_files.items()]
     })
 
-@app.route('/api/files/<filename>', methods=['DELETE'])
-def delete_file(filename):
-    """Delete an uploaded file"""
+@app.route('/api/files/<file_id>', methods=['DELETE'])
+def delete_file(file_id):
+    """Delete an uploaded file by ID"""
     global uploaded_files
-    original_count = len(uploaded_files)
-    uploaded_files = [f for f in uploaded_files if f['filename'] != filename]
     
-    if len(uploaded_files) < original_count:
-        return jsonify({'message': f'File {filename} deleted successfully'})
-    else:
+    if file_id not in uploaded_files:
         return jsonify({'error': 'File not found'}), 404
+    
+    filename = uploaded_files[file_id]['filename']
+    del uploaded_files[file_id]
+    
+    return jsonify({'message': f'File {filename} deleted successfully'})
 
 if __name__ == '__main__':
     # Ensure uploads directory exists

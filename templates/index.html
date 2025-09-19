@@ -539,8 +539,8 @@
 
         // Initialize the application
         document.addEventListener('DOMContentLoaded', function() {
-            updateCreditsDisplay();
             setupEventListeners();
+            loadInitialData();
         });
 
         function setupEventListeners() {
@@ -664,7 +664,7 @@
                 </div>
                 <div class="details">
                     <span>${fileSize}</span>
-                    <span class="remove" onclick="removeFile('${file.filename}')">
+                    <span class="remove" onclick="removeFile('${file.id}')">
                         <i class="fas fa-times"></i>
                     </span>
                 </div>
@@ -673,14 +673,14 @@
             return fileItem;
         }
 
-        async function removeFile(filename) {
+        async function removeFile(fileId) {
             try {
-                const response = await fetch(`/api/files/${encodeURIComponent(filename)}`, {
+                const response = await fetch(`/api/files/${encodeURIComponent(fileId)}`, {
                     method: 'DELETE'
                 });
                 
                 if (response.ok) {
-                    uploadedFiles = uploadedFiles.filter(f => f.filename !== filename);
+                    uploadedFiles = uploadedFiles.filter(f => f.id !== fileId);
                     updateFileList();
                     showAlert('File removed successfully!', 'success');
                 } else {
@@ -868,8 +868,14 @@
             }
         }
 
-        // Load initial data when page loads
-        loadInitialData();
+        // Additional utility function to format file sizes
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
     </script>
 </body>
 </html>
