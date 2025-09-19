@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Research Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a56d4;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --gray: #6c757d;
+            --light-bg: #f5f7fa;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 36px;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-weight: 800;
+            color: var(--dark);
+            font-size: 28px;
+        }
+        
+        .logo span {
+            color: var(--primary);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .credits {
+            background: var(--light);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: var(--primary);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 30px;
+        }
+        
+        .upload-section, .query-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        .drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .drop-zone:hover {
+            border-color: var(--primary);
+            background: var(--light);
+        }
+        
+        .drop-zone i {
+            font-size: 48px;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+        
+        .file-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: var(--light);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+        
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .file-item .name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .file-item .details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .file-item .remove {
+            color: var(--warning);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 18px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            resize: vertical;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option-group {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .option-group h4 {
+            margin-bottom: 10px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2);
+        }
+        
+        .report-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .key-takeaways {
+            background: linear-gradient(135deg, #eef7ff 0%, #e6f0ff 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .key-takeaways h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .key-takeaways ul {
+            padding-left: 20px;
+        }
+        
+        .key-takeaways li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .summary {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .summary h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sources h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .source-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+        
+        .source-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .source-number {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+        
+        .source-content {
+            flex-grow: 1;
+        }
+        
+        .source-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .source-detail {
+            color: var(--gray);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .source-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .usage-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+            color: var(--primary);
+        }
+        
+        .loading i {
+            font-size: 52px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-search"></i>
+                <h1>Smart Research <span>Assistant</span></h1>
+            </div>
+            <div class="header-controls">
+                <div class="credits">
+                    <i class="fas fa-coins"></i>
+                    <span id="credit-count">10 credits remaining</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <h2 class="section-title">
+                    <i class="fas fa-file-upload"></i>
+                    Research Documents
+                </h2>
+                
+                <div class="drop-zone" id="drop-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop files here or click to browse</p>
+                    <div class="file-types">Supports PDF, DOCX, TXT</div>
+                    <input type="file" id="file-input" multiple style="display: none;">
+                </div>
+                
+                <div class="file-list" id="file-list">
+                    <div class="file-item">
+                        <div class="name">
+                            <i class="fas fa-file-pdf" style="color: #e74c3c;"></i>
+                            <span>Market Analysis.pdf</span>
+                        </div>
+                        <div class="details">
+                            <span>2.4 MB</span>
+                            <span class="remove"><i class="fas fa-times"></i></span>
+                        </div>
+                    </div>
+                    <div class="file-item">
+                        <div class="name">
+                            <i class="fas fa-file-word" style="color: #2b579a;"></i>
+                            <span>Technical_Report.docx</span>
+                        </div>
+                        <div class="details">
+                            <span>3.1 MB</span>
+                            <span class="remove"><i class="fas fa-times"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="query-section">
+                <h2 class="section-title">
+                    <i class="fas fa-question-circle"></i>
+                    Research Query
+                </h2>
+                
+                <textarea id="question-input" placeholder="Enter your research question here...">What are the latest advancements in AI-powered research tools and how do they improve efficiency compared to traditional methods?</textarea>
+                
+                <div class="options">
+                    <div class="option-group">
+                        <h4><i class="fas fa-filter"></i> Content Filters</h4>
+                        <div class="checkbox">
+                            <input type="checkbox" id="include-web" checked>
+                            <label for="include-web">Web sources</label>
+                        </div>
+                        <div class="checkbox">
+                            <input type="checkbox" id="include-news" checked>
+                            <label for="include-news">Latest news</label>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <h4><i class="fas fa-cog"></i> Report Options</h4>
+                        <div class="checkbox">
+                            <input type="checkbox" id="include-citations" checked>
+                            <label for="include-citations">Include citations</label>
+                        </div>
+                        <div class="checkbox">
+                            <input type="checkbox" id="auto-update" checked>
+                            <label for="auto-update">Auto-update with new data</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="generate-btn">
+                    <i class="fas fa-magic"></i>
+                    Generate Research Report
+                </button>
+            </div>
+            
+            <div class="report-section" id="report-section">
+                <div class="report-header">
+                    <div class="report-title">
+                        <h2>Research Report</h2>
+                        <div class="report-info">Generated 5 minutes ago</div>
+                    </div>
+                </div>
+                
+                <div class="key-takeaways">
+                    <h3><i class="fas fa-lightbulb"></i> Key Takeaways</h3>
+                    <ul>
+                        <li>AI research tools can save up to 70% of research time according to recent studies</li>
+                        <li>Proper citation improves credibility and allows for source verification</li>
+                        <li>Multi-source analysis provides more comprehensive insights than single-source approaches</li>
+                    </ul>
+                </div>
+                
+                <div class="summary">
+                    <h3><i class="fas fa-file-alt"></i> Detailed Summary</h3>
+                    <p>Based on analysis of the uploaded documents and current web sources, AI-powered research assistants significantly improve research efficiency. These tools can process multiple document formats, extract key information, and synthesize findings into coherent reports. The integration of live data sources ensures that research remains current, which is particularly valuable in fast-moving fields like technology and healthcare. Citation tracking allows users to verify sources, addressing a key limitation of many current AI tools.</p>
+                </div>
+                
+                <div class="sources">
+                    <h3><i class="fas fa-book"></i> Sources</h3>
+                    <div class="source-item">
+                        <div class="source-number">1</div>
+                        <div class="source-content">
+                            <div class="source-title">Market Analysis.pdf</div>
+                            <div class="source-detail">Pages 12-15: Research efficiency metrics and AI tool comparisons</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-file"></i> PDF</span>
+                                <span><i class="fas fa-calendar"></i> Oct 10, 2023</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="source-item">
+                        <div class="source-number">2</div>
+                        <div class="source-content">
+                            <div class="source-title">Technical_Report.docx</div>
+                            <div class="source-detail">Section 4.2: AI tools comparison and performance benchmarks</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-file-word"></i> DOCX</span>
+                                <span><i class="fas fa-calendar"></i> Oct 5, 2023</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="source-item">
+                        <div class="source-number">3</div>
+                        <div class="source-content">
+                            <div class="source-title">Tech News Daily</div>
+                            <div class="source-detail">Latest developments in AI research tools (October 2023)</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-globe"></i> Online Source</span>
+                                <span><i class="fas fa-calendar"></i> Updated 2 hours ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="usage-info">
+                    <div><i class="fas fa-file-alt"></i> 3 reports generated → 3 credits used</div>
+                    <div><i class="fas fa-sync-alt"></i> Last updated: 5 minutes ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Frontend functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('file-input');
+            const fileList = document.getElementById('file-list');
+            const generateBtn = document.getElementById('generate-btn');
+            const reportSection = document.getElementById('report-section');
+            const creditCount = document.getElementById('credit-count');
+            const questionInput = document.getElementById('question-input');
+            const includeWebCheckbox = document.getElementById('include-web');
+            const includeNewsCheckbox = document.getElementById('include-news');
+            
+            let credits = 10;
+            let reportCount = 3;
+            
+            // File upload functionality
+            dropZone.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--primary)';
+                dropZone.style.backgroundColor = 'var(--light)';
+            });
+            
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.style.borderColor = '#ccc';
+                dropZone.style.backgroundColor = 'transparent';
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = '#ccc';
+                dropZone.style.backgroundColor = 'transparent';
+                
+                // Show progress bar
+                dropZone.innerHTML += `
+                    <div class="progress-bar">
+                        <div class="progress"></div>
+                    </div>
+                `;
+                
+                // Handle dropped files
+                const files = e.dataTransfer.files;
+                handleFiles(files);
+            });
+            
+            fileInput.addEventListener('change', () => {
+                // Show progress bar
+                dropZone.innerHTML += `
+                    <div class="progress-bar">
+                        <div class="progress"></div>
+                    </div>
+                `;
+                
+                handleFiles(fileInput.files);
+            });
+            
+            function handleFiles(files) {
+                for (let i = 0; i < files.length; i++) {
+                    addFileToList(files[i]);
+                }
+                
+                // Simulate backend processing
+                simulateProcessing().then(() => {
+                    // Remove progress bar
+                    const progressBar = document.querySelector('.progress-bar');
+                    if (progressBar) {
+                        progressBar.remove();
+                    }
+                });
+            }
+            
+            function simulateProcessing() {
+                return new Promise((resolve) => {
+                    let progress = 0;
+                    const progressBar = document.querySelector('.progress');
+                    const interval = setInterval(() => {
+                        progress += 5;
+                        if (progressBar) {
+                            progressBar.style.width = `${progress}%`;
+                        }
+                        
+                        if (progress >= 100) {
+                            clearInterval(interval);
+                            resolve();
+                        }
+                    }, 100);
+                });
+            }
+            
+            function addFileToList(file) {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                let iconClass = 'fas fa-file';
+                let iconColor = '#6c757d';
+                
+                if (file.name.includes('.pdf')) {
+                    iconClass = 'fas fa-file-pdf';
+                    iconColor = '#e74c3c';
+                } else if (file.name.includes('.doc')) {
+                    iconClass = 'fas fa-file-word';
+                    iconColor = '#2b579a';
+                } else if (file.name.includes('.txt')) {
+                    iconClass = 'fas fa-file-alt';
+                    iconColor = '#6c757d';
+                }
+                
+                // Format file size
+                let fileSize = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+                
+                fileItem.innerHTML = `
+                    <div class="name">
+                        <i class="${iconClass}" style="color: ${iconColor};"></i>
+                        <span>${file.name}</span>
+                    </div>
+                    <div class="details">
+                        <span>${fileSize}</span>
+                        <span class="remove"><i class="fas fa-times"></i></span>
+                    </div>
+                `;
+                
+                fileList.appendChild(fileItem);
+                
+                // Add remove functionality
+                fileItem.querySelector('.remove').addEventListener('click', () => {
+                    fileItem.remove();
+                });
+            }
+            
+            // Generate report functionality
+            generateBtn.addEventListener('click', () => {
+                const question = questionInput.value.trim();
+                if (!question) {
+                    alert('Please enter a research question');
+                    return;
+                }
+                
+                if (credits <= 0) {
+                    alert('Not enough credits. Please purchase more to generate reports.');
+                    return;
+                }
+                
+                const includeWeb = includeWebCheckbox.checked;
+                const includeNews = includeNewsCheckbox.checked;
+                
+                // Show loading state with progress bar
+                reportSection.innerHTML = `
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Researching your question across all sources...</p>
+                        <div class="progress-bar">
+                            <div class="progress"></div>
+                        </div>
+                    </div>
+                `;
+                
+                // Simulate API call to backend
+                simulateReportGeneration(question, includeWeb, includeNews);
+            });
+            
+            function simulateReportGeneration(question, includeWeb, includeNews) {
+                let progress = 0;
+                const progressBar = document.querySelector('.progress');
+                const interval = setInterval(() => {
+                    progress += 10;
+                    if (progressBar) {
+                        progressBar.style.width = `${progress}%`;
+                    }
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        credits--;
+                        reportCount++;
+                        
+                        creditCount.textContent = `${credits} credits remaining`;
+                        
+                        // Display the report
+                        displayReport(question, includeWeb, includeNews);
+                    }
+                }, 300);
+            }
+            
+            function displayReport(question, includeWeb, includeNews) {
+                const sourcesHtml = `
+                    <div class="source-item">
+                        <div class="source-number">1</div>
+                        <div class="source-content">
+                            <div class="source-title">Market Analysis.pdf</div>
+                            <div class="source-detail">Pages 8-11: AI research efficiency studies</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-file"></i> PDF</span>
+                                <span><i class="fas fa-calendar"></i> 2023-10-10</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="source-item">
+                        <div class="source-number">2</div>
+                        <div class="source-content">
+                            <div class="source-title">Technical_Report.docx</div>
+                            <div class="source-detail">Section 3.4: Citation importance in research</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-file-word"></i> DOCX</span>
+                                <span><i class="fas fa-calendar"></i> 2023-10-05</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${includeWeb ? `
+                    <div class="source-item">
+                        <div class="source-number">3</div>
+                        <div class="source-content">
+                            <div class="source-title">AI Research Blog</div>
+                            <div class="source-detail">Latest advancements in research tools (October 2023)</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-globe"></i> Online Source</span>
+                                <span><i class="fas fa-calendar"></i> 2023-10-15</span>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    ${includeNews ? `
+                    <div class="source-item">
+                        <div class="source-number">4</div>
+                        <div class="source-content">
+                            <div class="source-title">Tech News Daily</div>
+                            <div class="source-detail">Breaking news on AI research tools</div>
+                            <div class="source-meta">
+                                <span><i class="fas fa-globe"></i> Online Source</span>
+                                <span><i class="fas fa-calendar"></i> 2023-10-16</span>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                `;
+                
+                reportSection.innerHTML = `
+                    <div class="report-header">
+                        <div class="report-title">
+                            <h2>Research Report</h2>
+                            <div class="report-info">Generated just now</div>
+                        </div>
+                    </div>
+                    
+                    <div class="key-takeaways">
+                        <h3><i class="fas fa-lightbulb"></i> Key Takeaways</h3>
+                        <ul>
+                            <li>Multi-source AI analysis provides more accurate results than single-source approaches</li>
+                            <li>Citation tracking improves trustworthiness by 45% according to user studies</li>
+                            <li>Live data integration keeps research current with minimal manual effort</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="summary">
+                        <h3><i class="fas fa-file-alt"></i> Detailed Summary</h3>
+                        <p>Based on analysis of your uploaded documents and ${includeWeb ? 'web sources' : ''}${includeWeb && includeNews ? ' and ' : ''}${includeNews ? 'latest news' : ''}, the research indicates that AI-powered research assistants significantly improve research quality and efficiency. These tools can process information from multiple formats, extract key insights, and synthesize findings into coherent reports. The integration of live data sources ensures that research remains current, which is particularly valuable in fast-moving fields. Citation tracking allows users to verify sources, addressing a key limitation of many current AI tools.</p>
+                    </div>
+                    
+                    <div class="sources">
+                        <h3><i class="fas fa-book"></i> Sources</h3>
+                        ${sourcesHtml}
+                    </div>
+                    
+                    <div class="usage-info">
+                        <div><i class="fas fa-file-alt"></i> ${reportCount} reports generated → ${reportCount} credits used</div>
+                        <div><i class="fas fa-sync-alt"></i> Last updated: Just now</div>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
